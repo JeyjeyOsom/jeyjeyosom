@@ -43,6 +43,18 @@ _Avoid_: building, portal, gate, checkpoint, interactive point
 The pixel-art avatar of Juan: in Play Mode his position in the World *is* the scroll position; in Browse Mode he runs in place on the Title Screen track; in Roam Mode he moves freely around the Overworld. The one asset that must be unmistakably Juan.
 _Avoid_: player, character, sprite (for the concept; "sprite" is fine for the image asset)
 
+**Reticle**:
+Four gold pixel corner brackets that follow the mouse everywhere in the World, a step behind it and snapped to the 16-bit grid. Faint at rest, they spread one art pixel and brighten over anything clickable, and pinch in while the button is held. The system cursor stays inside them: the Reticle frames the cursor, it doesn't replace it. Mouse and pen only, hidden under reduced motion and in Play Mode.
+_Avoid_: custom cursor, cursor follower, crosshair
+
+**Pixel Lens**:
+The World seen through the Reticle: the page around the cursor is cut into two-art-pixel tiles that spread apart from it, with gaps opening between them in the page's own background color (night navy in Dusk, morning white in Dawn, easing between them with the rest of the page through the sky cycle), widest at the cursor and closing up toward the edge so the lens meets the page without a seam. The tiles stay on the page's own grid and only the push follows the Reticle, to the pixel: as it moves, each tile it passes is shoved aside and settles back, so the gaps travel across the page rather than riding along as a fixed pattern. It opens as the Reticle arrives, spreads wider over anything clickable and bursts open while the button is held. It distorts the live page through `backdrop-filter: url(#pixel-lens)`, which only Chromium renders, so elsewhere the Reticle carries on without it.
+_Avoid_: magnifier, fisheye, distortion
+
+**Pixel Burst**:
+The World's hover accent: when the mouse or pen enters anything clickable, or a card marked `data-pixel-burst`, a sparse ring of about twenty art pixels in Palette gold and sunset breaks off its outline and steps outward on the 16-bit grid, fading out within a fifth of a second. A quiet accent, not a firework. It fires on entry only, never on touch, under reduced motion, or in Play Mode. Drawn on the same layer as the Reticle.
+_Avoid_: hover animation, particles, sparkle
+
 ### Zones
 
 **Title Screen**:

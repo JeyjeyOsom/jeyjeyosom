@@ -14,6 +14,7 @@ import { ThemeProvider } from "./components/ThemeContext"
 import { SoundProvider } from "./components/SoundContext"
 import { RoamProvider, useRoam } from "./components/roam/RoamContext"
 import RoamLayer from "./components/roam/RoamLayer"
+import PixelCursor from "./components/PixelCursor"
 
 function World() {
   const { playing } = usePlayMode()
@@ -39,6 +40,7 @@ function World() {
       </main>
       <PlayMode />
       <RoamLayer />
+      <PixelCursor />
     </div>
   )
 }

@@ -130,7 +130,7 @@ export default function Inventory() {
                 className={`${isActive ? "grid" : "hidden"} grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 px-1`}
               >
                 {ITEMS[cat.key].map((item) => (
-                  <li key={item.name} className="group pixel-border bg-dusk-900 p-5 md:p-6 flex flex-col">
+                  <li key={item.name} data-pixel-burst className="group pixel-border bg-dusk-900 p-5 md:p-6 flex flex-col">
                     <div className="flex items-start gap-3">
                       <span
                         aria-hidden="true"

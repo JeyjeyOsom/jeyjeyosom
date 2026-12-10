@@ -105,6 +105,7 @@ export default function LevelSelect() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: index * 0.1 }}
+              data-pixel-burst
               className="group pixel-border bg-dusk-900 mx-1 p-6 md:p-8 flex flex-col md:flex-row gap-8 md:gap-10"
             >
               {/* Cartridge art */}

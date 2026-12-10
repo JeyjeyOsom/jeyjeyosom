@@ -185,12 +185,13 @@ html.dawn .night-light {
 /* While the sky cycles (html.theme-cycling, set by ThemeContext), the token
    flip that lands mid-cycle eases instead of snapping. Duration must stay
    shorter than the cycle's tail (CYCLE_MS × (1 − CYCLE_FLIP) ≈ 0.78s) so no
-   transition outlives the class and snaps when it is removed. */
+   transition outlives the class and snaps when it is removed. flood-color
+   eases the Pixel Lens's gaps (components/PixelCursor.tsx). */
 html.theme-cycling body *,
 html.theme-cycling body *::before,
 html.theme-cycling body *::after {
   transition-property: background-color, color, border-color, box-shadow,
-    text-shadow;
+    text-shadow, flood-color;
   transition-duration: 0.7s;
   transition-timing-function: ease;
 }
