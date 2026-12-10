@@ -1,0 +1,86 @@
+<!doctype html>
+<!--
+  Source of the README's pixel art (zone banners, menu buttons, footer).
+  Each element with an id becomes docs/readme/<id>.png: open this page in
+  Chromium at device scale factor 2 and screenshot each #id element with a
+  transparent background. The colors are the Dusk tokens from index.css.
+  title-screen.webp is a 1280x720 @2x screenshot of the Title Screen.
+-->
+<html>
+<head>
+<meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=Press+Start+2P&display=block" rel="stylesheet" />
+<style>
+  /* Dusk tokens, copied from the site's index.css :root */
+  :root {
+    --dusk-950: 20 11 46;
+    --dusk-900: 29 17 64;
+    --dusk-800: 43 27 87;
+    --dusk-700: 62 42 115;
+    --sunset-600: 232 84 47;
+    --gold-400: 255 201 77;
+    --gold-300: 255 227 163;
+    --cream-100: 255 244 227;
+    --mist-300: 185 168 217;
+    --ground: 14 7 33;
+    --scanline-color: rgba(10, 5, 25, 0.14);
+    --px: 4px;
+  }
+  body { margin: 0; padding: 24px; background: transparent; display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
+  /* Each capture is a wrapper that leaves room for the outer pixel border */
+  .cap { padding: var(--px); display: inline-block; }
+  .pixel-border {
+    box-shadow:
+      calc(var(--px) * -1) 0 0 0 rgb(var(--dusk-700)),
+      var(--px) 0 0 0 rgb(var(--dusk-700)),
+      0 calc(var(--px) * -1) 0 0 rgb(var(--dusk-700)),
+      0 var(--px) 0 0 rgb(var(--dusk-700));
+  }
+  .scanlines { position: relative; overflow: hidden; }
+  .scanlines::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(to bottom, transparent 0px, transparent 3px, var(--scanline-color) 3px, var(--scanline-color) 4px);
+  }
+
+  /* Zone header banner: the site's ZoneHeader on a dusk-950 panel */
+  .zone { width: 800px; box-sizing: border-box; padding: 26px 32px 30px; background: rgb(var(--dusk-950)); }
+  .zone .code { display: flex; align-items: center; gap: 10px; margin: 0; font: 13px "Press Start 2P", monospace; letter-spacing: 0.05em; color: rgb(var(--gold-300)); }
+  .zone .chip { width: 10px; height: 10px; background: rgb(var(--gold-400)); }
+  .zone h2 { margin: 16px 0 0; font: 700 52px/1 "Pixelify Sans", sans-serif; letter-spacing: 0.025em; color: rgb(var(--cream-100)); text-shadow: var(--px) var(--px) 0 rgb(var(--sunset-600)); }
+
+  /* Menu buttons: the Title Screen's menu items on a pixel-bordered chip */
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; background: rgb(var(--dusk-900)); white-space: nowrap; }
+  .btn .arrow { color: rgb(var(--gold-400)); font: 16px "Press Start 2P", monospace; }
+  .btn .label { font: 700 24px/1 "Pixelify Sans", sans-serif; letter-spacing: 0.025em; color: rgb(var(--cream-100)); }
+  .btn.start .label { font: 18px/1 "Press Start 2P", monospace; color: rgb(var(--gold-400)); letter-spacing: 0; }
+
+  /* Footer: the World's ground closing the page */
+  .footer { width: 800px; box-sizing: border-box; height: 120px; background: rgb(var(--ground)); position: relative; }
+  .footer .edge { position: absolute; top: 0; left: 0; right: 0; height: 4px; background: rgb(var(--dusk-700)); }
+  .footer .dashes { position: absolute; top: 16px; left: 0; right: 0; display: flex; gap: 32px; padding: 0 16px; overflow: hidden; }
+  .footer .dashes span { width: 24px; height: 4px; background: rgb(var(--dusk-700)); flex-shrink: 0; }
+  .footer .row { position: absolute; left: 32px; right: 32px; bottom: 30px; display: flex; align-items: center; justify-content: space-between; }
+  .footer .name { font: 700 26px/1 "Pixelify Sans", sans-serif; letter-spacing: 0.025em; color: rgb(var(--cream-100)); }
+  .footer .name i { font-style: normal; color: rgb(var(--gold-400)); }
+  .footer .thanks { font: 12px "Press Start 2P", monospace; letter-spacing: 0.05em; color: rgb(var(--cream-100)); }
+</style>
+</head>
+<body>
+  <div id="zone-runner-stats" class="cap"><div class="zone pixel-border scanlines"><p class="code"><span class="chip"></span>ZONE 1-2</p><h2>RUNNER STATS</h2></div></div>
+  <div id="zone-quest-log" class="cap"><div class="zone pixel-border scanlines"><p class="code"><span class="chip"></span>ZONE 1-3</p><h2>QUEST LOG</h2></div></div>
+  <div id="zone-inventory" class="cap"><div class="zone pixel-border scanlines"><p class="code"><span class="chip"></span>ZONE 1-4</p><h2>INVENTORY</h2></div></div>
+  <div id="zone-level-select" class="cap"><div class="zone pixel-border scanlines"><p class="code"><span class="chip"></span>ZONE 1-5</p><h2>LEVEL SELECT</h2></div></div>
+  <div id="zone-save-point" class="cap"><div class="zone pixel-border scanlines"><p class="code"><span class="chip"></span>ZONE 1-6</p><h2>SAVE POINT</h2></div></div>
+
+  <div id="btn-press-start" class="cap"><div class="btn start pixel-border"><span class="arrow">▸</span><span class="label">PRESS START</span></div></div>
+  <div id="btn-linkedin" class="cap"><div class="btn pixel-border"><span class="arrow">▸</span><span class="label">LINKEDIN</span></div></div>
+  <div id="btn-get-in-touch" class="cap"><div class="btn pixel-border"><span class="arrow">▸</span><span class="label">GET IN TOUCH</span></div></div>
+  <div id="btn-resume" class="cap"><div class="btn pixel-border"><span class="arrow">▸</span><span class="label">DOWNLOAD RESUME</span></div></div>
+
+  <div id="footer" class="cap" style="padding:0"><div class="footer">
+    <div class="edge"></div>
+    <div class="dashes"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="row"><span class="name">JUAN DEJON<i>.</i></span><span class="thanks">THANKS FOR PLAYING</span></div>
+  </div></div>
+</body>
+</html>
