@@ -19,6 +19,7 @@ import {
   type Px,
 } from "../../sprites"
 import { CARTRIDGE_ART } from "../../cartridges"
+import { QUESTS } from "../../zones/quests"
 import { drawText, textPx, textWidth } from "./font"
 import { formatLap } from "./lap"
 import { CAMERA_PITCH, GROUND_PIXEL } from "./level"
@@ -421,7 +422,8 @@ function questBoard(): LandmarkModel {
   )
   for (let i = 0; i < 14; i++) boxes.push(centered(-2.75 + i * 0.42, 2.9, 0.49, PX, 0.16, 0.02, C.purple))
 
-  // the notes: every quest COMPLETE, so each carries a gold check
+  // the notes, one per quest, oldest on the left: a COMPLETE quest's note
+  // carries a gold check, the quest in progress has none yet
   const notes: Array<[number, number, number, number, number]> = [
     [-1.6, 1.4, 0.8, 0.9, C.cream],
     [-0.5, 1.15, 0.8, 1.0, C.cream],
@@ -435,6 +437,7 @@ function questBoard(): LandmarkModel {
       const len = w * (0.7 - ((line + i) % 3) * 0.15)
       boxes.push({ x: x - w / 2 + 0.1, y: y + h - 0.28 - line * PY * 3, z: 0.18, w: len, h: PY, d: 0.01, color: C.ink })
     }
+    if (QUESTS[QUESTS.length - 1 - i]?.active) return
     // the check: a tick in gold
     const cx = x + w / 2 - 0.22
     const cy = y + 0.12
