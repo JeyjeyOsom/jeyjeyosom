@@ -44,16 +44,28 @@ The pixel-art avatar of Juan: in Play Mode his position in the World *is* the sc
 _Avoid_: player, character, sprite (for the concept; "sprite" is fine for the image asset)
 
 **Reticle**:
-Four gold pixel corner brackets that follow the mouse everywhere in the World, a step behind it and snapped to the 16-bit grid. Faint at rest, they spread one art pixel and brighten over anything clickable, and pinch in while the button is held. The system cursor stays inside them: the Reticle frames the cursor, it doesn't replace it. Mouse and pen only, hidden under reduced motion and in Play Mode.
+Four gold pixel corner brackets that follow the mouse everywhere in the World, a step behind it and snapped to the 16-bit grid. Faint at rest, they brighten over anything clickable and make a Target Lock on it; over a card they spread one art pixel; and they pinch in while the button is held. The system cursor stays inside them: the Reticle frames the cursor or the thing under it, it doesn't replace the cursor. Mouse and pen only, hidden under reduced motion and in Play Mode.
 _Avoid_: custom cursor, cursor follower, crosshair
 
+**Target Lock**:
+The Reticle over anything clickable: its brackets leave the cursor and spring out to frame the thing, two art pixels clear of it, like a menu cursor in a 16-bit game. The swing overshoots by about an art pixel and settles within a quarter second; the frame pinches in a pixel while the button is held, and springs back to the cursor when it leaves. Nothing bigger than a large button is locked onto: past that, the Reticle only spreads.
+_Avoid_: snap, magnet, focus ring (that's the keyboard's)
+
 **Pixel Lens**:
-The World seen through the Reticle: the page around the cursor is cut into two-art-pixel tiles that spread apart from it, with gaps opening between them in the page's own background color (night navy in Dusk, morning white in Dawn, easing between them with the rest of the page through the sky cycle), widest at the cursor and closing up toward the edge so the lens meets the page without a seam. The tiles stay on the page's own grid and only the push follows the Reticle, to the pixel: as it moves, each tile it passes is shoved aside and settles back, so the gaps travel across the page rather than riding along as a fixed pattern. It opens as the Reticle arrives, spreads wider over anything clickable and bursts open while the button is held. It distorts the live page through `backdrop-filter: url(#pixel-lens)`, which only Chromium renders, so elsewhere the Reticle carries on without it.
+The World seen through the Reticle: the page around the cursor is cut into two-art-pixel tiles that spread apart from it, with gaps opening between them in the page's own background color (night navy in Dusk, morning white in Dawn, easing between them with the rest of the page through the sky cycle), widest at the cursor and closing up toward the edge so the lens meets the page without a seam. The tiles stay on the page's own grid, scrolling with it, and only the push follows the Reticle, to the pixel: as it moves, each tile it passes is shoved aside and settles back, so the gaps travel across the page rather than riding along as a fixed pattern. It opens as the Reticle arrives, spreads wider over a card, closes during a Target Lock so the label inside the frame reads clearly, and bursts open while the button is held. The tiles it pushes apart are where the Pixel Cube turns. It never hangs past the viewport's top or left edge, where Chromium would show the page shifted and mirrored. It distorts the live page through `backdrop-filter: url(#pixel-lens)`, which only Chromium renders, so elsewhere the Reticle carries on without it.
 _Avoid_: magnifier, fisheye, distortion
+
+**Pixel Cube**:
+The page under the Pixel Lens as a Rubik's cube: the tiles the lens pushes apart are the ones that shift around. The page is cut into faces of three by three cubelets, each three lens tiles a side, fixed to the page. Moving the pointer across a face turns the layer it crosses into along with it: sideways, the row; up or down, the column. Scrolling under a still pointer turns the column under it the way the page moves. The cubelets wrap round the face, a lens tile at a time, with thin seams in the panels' border color while the face is turned. A face solves itself, undoing its turns in reverse, once the pointer rests on it or leaves it. The turns only show in a square around the Reticle, well inside the lens, so the page outside it never changes. Nothing turns during a Target Lock, and every turned face solves straight away, so the label in the frame reads whole; nothing turns while the Overworld covers the page either.
+_Avoid_: scramble effect, glitch, separate cube faces
 
 **Pixel Burst**:
 The World's hover accent: when the mouse or pen enters anything clickable, or a card marked `data-pixel-burst`, a sparse ring of about twenty art pixels in Palette gold and sunset breaks off its outline and steps outward on the 16-bit grid, fading out within a fifth of a second. A quiet accent, not a firework. It fires on entry only, never on touch, under reduced motion, or in Play Mode. Drawn on the same layer as the Reticle.
 _Avoid_: hover animation, particles, sparkle
+
+**Edge Light**:
+A card marked `data-pixel-burst` catching the Reticle's light: while the pointer is over it, the card's pixel border lights up nearest the pointer, in hard bands of pale gold, gold and sunset, like 16-bit shading, and fades out in steps when the pointer leaves. It's part of the page, so the Pixel Lens bends it and the Pixel Cube turns it with the rest. Off whenever the Reticle is.
+_Avoid_: glow, spotlight, border gradient
 
 ### Zones
 

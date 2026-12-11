@@ -61,13 +61,40 @@ describe("layoutTiles", () => {
       const { origin } = layoutTiles(cx, cy)
       expect(Math.abs(origin.x % LENS_TILE)).toBe(0)
       expect(Math.abs(origin.y % LENS_TILE)).toBe(0)
-      // and the lens holds the whole push and its margin, all the way around
+      // and the lens holds the whole push and its margin, all the way
+      // around, but for where it stops at the viewport's top or left edge
       const room = LENS_RADIUS + LENS_MARGIN
-      expect(cx - origin.x).toBeGreaterThanOrEqual(room)
+      if (origin.x > 0) expect(cx - origin.x).toBeGreaterThanOrEqual(room)
       expect(origin.x + LENS_WINDOW - cx).toBeGreaterThan(room)
-      expect(cy - origin.y).toBeGreaterThanOrEqual(room)
+      if (origin.y > 0) expect(cy - origin.y).toBeGreaterThanOrEqual(room)
       expect(origin.y + LENS_WINDOW - cy).toBeGreaterThan(room)
     }
+  })
+
+  it("never hangs past the viewport's top or left edge", () => {
+    // Chromium shows a backdrop-filter that does as shifted and mirrored
+    for (const [cx, cy] of [[0, 0], [10, 3], [30, 25], [100, 57], [7, 1000], [900, 12]]) {
+      const { origin } = layoutTiles(cx, cy)
+      expect(origin.x).toBeGreaterThanOrEqual(0)
+      expect(origin.y).toBeGreaterThanOrEqual(0)
+    }
+    expect(layoutTiles(30, 25).origin).toEqual({ x: 0, y: 0 })
+    expect(layoutTiles(900, 25).origin.x).toBe(layoutTiles(900, 400).origin.x)
+  })
+
+  it("still pushes away from the cursor against the edge", () => {
+    const cx = 30, cy = 25
+    const { origin, tiles } = layoutTiles(cx, cy, LENS_STRENGTH.idle)
+    let pushed = 0
+    tiles.forEach((tile, k) => {
+      const { i, j } = LENS_SLOTS[k]
+      const dx = origin.x + i * LENS_TILE + LENS_TILE / 2 - cx
+      const dy = origin.y + j * LENS_TILE + LENS_TILE / 2 - cy
+      expect((tile.x - i * LENS_TILE) * dx).toBeGreaterThanOrEqual(0)
+      expect((tile.y - j * LENS_TILE) * dy).toBeGreaterThanOrEqual(0)
+      if (tile.back.x || tile.back.y) pushed++
+    })
+    expect(pushed).toBeGreaterThan(20)
   })
 
   it("moves the gaps, not the tiles, as the cursor moves a pixel", () => {

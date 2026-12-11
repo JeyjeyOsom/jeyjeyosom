@@ -29,8 +29,12 @@ export const LENS_TILES = Math.ceil((2 * (LENS_RADIUS + LENS_MARGIN) + LENS_TILE
 export const LENS_WINDOW = LENS_TILES * LENS_TILE
 /** How far the push shoves a tile at its peak, at idle strength, in CSS px */
 export const LENS_PUSH = 8
-/** Push strength: at rest, over something clickable, while pressed */
-export const LENS_STRENGTH = { idle: 1, hover: 1.25, press: 1.75 } as const
+/**
+ * Push strength: at rest, over a card, while the Reticle is locked onto
+ * something clickable (closed, so its label reads clearly inside the frame),
+ * and while pressed
+ */
+export const LENS_STRENGTH = { idle: 1, hover: 1.25, locked: 0, press: 1.75 } as const
 /** The feDisplacementMap scale: room for the farthest shove at full press */
 export const LENS_SCALE = 2 * Math.ceil(LENS_PUSH * LENS_STRENGTH.press) + 2
 /** The Palette role the gaps are filled with, so they follow Dusk and Dawn */
@@ -96,15 +100,23 @@ export interface LensLayout {
 const roundOut = (v: number) => (v < 0 ? -Math.round(-v) : Math.round(v)) || 0
 
 /**
- * Lay the tiles out for a cursor at (cx, cy) on the page. The lens snaps to
- * the page's tile grid, so a tile always covers the same patch of page; the
- * push is measured from the cursor itself, so moving it a pixel changes how
- * far each tile is shoved.
+ * Lay the tiles out for a cursor at (cx, cy) on the page (document px, so
+ * the tiles scroll with it). The lens snaps to the page's tile grid, so a
+ * tile always covers the same patch of page; the push is measured from the
+ * cursor itself, so moving it a pixel changes how far each tile is shoved.
  */
-export function layoutTiles(cx: number, cy: number, strength = 1): LensLayout {
+export function layoutTiles(cx: number, cy: number, strength = 1, edge: Offset = { x: 0, y: 0 }): LensLayout {
+  // Never past the viewport's top or left edge (`edge`, where the viewport
+  // starts in the coordinates given): Chromium crops the backdrop there and
+  // lays the filter out from the cropped corner, so a lens hanging over
+  // either edge shows the page shifted, and mirrored past the edge (over the
+  // navbar, its labels vanished). Nothing past those edges is seen anyway, so
+  // the lens stops at the first grid line inside them.
+  const onGrid = (v: number) => Math.floor(v / LENS_TILE) * LENS_TILE
+  const inside = (v: number) => Math.ceil(v / LENS_TILE) * LENS_TILE
   const origin = {
-    x: Math.floor((cx - LENS_RADIUS - LENS_MARGIN) / LENS_TILE) * LENS_TILE || 0,
-    y: Math.floor((cy - LENS_RADIUS - LENS_MARGIN) / LENS_TILE) * LENS_TILE || 0,
+    x: Math.max(inside(edge.x), onGrid(cx - LENS_RADIUS - LENS_MARGIN)) || 0,
+    y: Math.max(inside(edge.y), onGrid(cy - LENS_RADIUS - LENS_MARGIN)) || 0,
   }
   const tiles = LENS_SLOTS.map(({ i, j }) => {
     const dx = origin.x + i * LENS_TILE + LENS_TILE / 2 - cx

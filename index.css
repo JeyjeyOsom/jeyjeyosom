@@ -181,12 +181,48 @@ html.dawn .night-light {
   animation: stumble-flash 0.15s steps(1, end) 8;
 }
 
+/* Edge Light: a card's pixel border catches the light of the Reticle near
+   it, in hard bands like 16-bit shading, brightest nearest the pointer.
+   components/PixelCursor.tsx sets .edge-lit on the card under the pointer
+   and moves --edge-x/--edge-y, the light's center in the card's own px. The
+   light is masked to the four strips .pixel-border draws, corners notched,
+   and sits in the page, so the Pixel Lens bends it with the rest. */
+[data-pixel-burst] {
+  position: relative;
+}
+[data-pixel-burst]::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--px) * -1);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s steps(3, end);
+  background: radial-gradient(
+    circle at calc(var(--edge-x, 50%) + var(--px)) calc(var(--edge-y, 50%) + var(--px)),
+    rgb(var(--gold-300)) 0 40px,
+    rgb(var(--gold-400)) 40px 88px,
+    rgb(var(--sunset-400)) 88px 144px,
+    transparent 144px
+  );
+  --edge-strip-x: calc(100% - 2 * var(--px)) var(--px);
+  --edge-strip-y: var(--px) calc(100% - 2 * var(--px));
+  mask:
+    linear-gradient(#000 0 0) top / var(--edge-strip-x) no-repeat,
+    linear-gradient(#000 0 0) bottom / var(--edge-strip-x) no-repeat,
+    linear-gradient(#000 0 0) left / var(--edge-strip-y) no-repeat,
+    linear-gradient(#000 0 0) right / var(--edge-strip-y) no-repeat;
+}
+[data-pixel-burst].edge-lit::before {
+  opacity: 1;
+}
+
 
 /* While the sky cycles (html.theme-cycling, set by ThemeContext), the token
    flip that lands mid-cycle eases instead of snapping. Duration must stay
    shorter than the cycle's tail (CYCLE_MS × (1 − CYCLE_FLIP) ≈ 0.78s) so no
    transition outlives the class and snaps when it is removed. flood-color
-   eases the Pixel Lens's gaps (components/PixelCursor.tsx). */
+   eases the Pixel Lens's gaps and the Pixel Cube's seams
+   (components/PixelCursor.tsx). */
 html.theme-cycling body *,
 html.theme-cycling body *::before,
 html.theme-cycling body *::after {

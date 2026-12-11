@@ -1,6 +1,24 @@
 import { describe, expect, it } from "vitest"
 import { PX } from "./pixelBurst"
-import { RETICLE_HALF, SPREAD_HOVER, SPREAD_PRESS, followStep, reticlePixels } from "./pixelReticle"
+import {
+  LOCK_MAX,
+  LOCK_PAD,
+  RETICLE_HALF,
+  SPREAD_HOVER,
+  SPREAD_PRESS,
+  canLock,
+  followStep,
+  frameBox,
+  framePixels,
+  frameStep,
+  landed,
+  lockBox,
+  restingAt,
+  reticleBox,
+  reticlePixels,
+  springStep,
+  type Box,
+} from "./pixelReticle"
 
 function bounds(pixels: { x: number; y: number }[]) {
   const xs = pixels.map((p) => p.x)
@@ -68,5 +86,99 @@ describe("followStep", () => {
     let at120 = { x: 0, y: 0 }
     for (let i = 0; i < 2; i++) at120 = followStep(at120, to, 1000 / 120)
     expect(at120.x).toBeCloseTo(at60.x, 6)
+  })
+})
+
+// A Press Start sized link, off the PX grid
+const LINK = { left: 101.4, top: 50.6, width: 118, height: 17 }
+
+describe("Target Lock", () => {
+  it("frames the target with LOCK_PAD art pixels of room, on the PX grid", () => {
+    const box = lockBox(LINK)
+    for (const edge of [box.left, box.top, box.right, box.bottom]) expect(edge % PX).toBe(0)
+    expect(LINK.left - box.left).toBeGreaterThanOrEqual(LOCK_PAD * PX)
+    expect(LINK.left - box.left).toBeLessThan((LOCK_PAD + 1) * PX)
+    expect(box.top).toBeLessThanOrEqual(LINK.top - LOCK_PAD * PX)
+    expect(box.right).toBeGreaterThanOrEqual(LINK.left + LINK.width + LOCK_PAD * PX)
+    expect(box.bottom).toBeGreaterThanOrEqual(LINK.top + LINK.height + LOCK_PAD * PX)
+  })
+
+  it("pinches in one art pixel per side while pressed", () => {
+    const open = lockBox(LINK)
+    const shut = lockBox(LINK, true)
+    expect(shut.left - open.left).toBe(PX)
+    expect(open.right - shut.right).toBe(PX)
+    expect(shut.top - open.top).toBe(PX)
+    expect(open.bottom - shut.bottom).toBe(PX)
+  })
+
+  it("locks onto buttons and links, not onto anything page-sized", () => {
+    expect(canLock(LINK)).toBe(true)
+    expect(canLock({ left: 0, top: 0, width: 280, height: 206 })).toBe(true)
+    expect(canLock({ left: 0, top: 0, width: LOCK_MAX.width + 1, height: 40 })).toBe(false)
+    expect(canLock({ left: 0, top: 0, width: 0, height: 0 })).toBe(false)
+  })
+})
+
+describe("framePixels", () => {
+  it("puts a three-pixel corner inside each corner of the box", () => {
+    const box = lockBox(LINK)
+    const pixels = framePixels(box)
+    expect(pixels).toHaveLength(12)
+    expect(new Set(pixels.map((p) => `${p.x},${p.y}`)).size).toBe(12)
+    expect(bounds(pixels)).toEqual(box)
+  })
+
+  it("is the free reticle's shape around the pointer", () => {
+    expect(framePixels(reticleBox(201.3, 118.6))).toEqual(reticlePixels(201.3, 118.6))
+  })
+
+  it("keeps its corners apart when squeezed", () => {
+    const pixels = framePixels({ left: 100, top: 100, right: 102, bottom: 101 })
+    expect(new Set(pixels.map((p) => `${p.x},${p.y}`)).size).toBe(12)
+    for (const p of pixels) {
+      expect(p.x % PX).toBe(0)
+      expect(p.y % PX).toBe(0)
+    }
+  })
+})
+
+describe("springStep", () => {
+  const swing = (from: Box, to: Box, dtMs: number) => {
+    let frame = restingAt(from)
+    let frames = 0
+    let widest = 0
+    while (!landed(frame, to) && frames < 1000) {
+      frame = frameStep(frame, to, dtMs)
+      const box = frameBox(frame)
+      widest = Math.max(widest, box.right - box.left)
+      frames++
+    }
+    return { frame, ms: frames * dtMs, widest }
+  }
+  const FROM = reticleBox(160, 60)
+  const TO = lockBox(LINK)
+
+  it("swings out to the target, overshoots a little, and lands on it exactly", () => {
+    const { frame, ms, widest } = swing(FROM, TO, 1000 / 60)
+    expect(frameBox(frame)).toEqual(TO)
+    // a quick, springy lock: overshoots by an art pixel or two, no more
+    const width = TO.right - TO.left
+    expect(widest).toBeGreaterThan(width + PX / 2)
+    expect(widest).toBeLessThan(width + 4 * PX)
+    expect(ms).toBeLessThan(500)
+  })
+
+  it("swings the same at 60 Hz and at 120 Hz", () => {
+    let a = { x: 0, v: 0 }
+    let b = { x: 0, v: 0 }
+    for (let t = 0; t < 6; t++) a = springStep(a, 100, 1000 / 60)
+    for (let t = 0; t < 12; t++) b = springStep(b, 100, 1000 / 120)
+    expect(b.x).toBeCloseTo(a.x, 6)
+    expect(b.v).toBeCloseTo(a.v, 6)
+  })
+
+  it("stays put once landed", () => {
+    expect(springStep({ x: 40, v: 0 }, 40, 16)).toEqual({ x: 40, v: 0 })
   })
 })
